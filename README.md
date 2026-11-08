@@ -21,6 +21,7 @@ Here some Buzzwords of the used tools and stuff:
 * npm
 * gradle
 * docker
+* jib
 * kubernetes
 * pytorch
 
@@ -35,15 +36,14 @@ Comments and contributions are welcome
 1. Database: 
    * I use postgresql. But should work with other databases too.
    * create a database. The tables will be setup with liquibase
-   * fill in the connection in `docker/Dockerfile` as parameter to the ENTRYPOINT
+   * configure the connection in `src/main/resources/application-kube.properties`
 
 2. Build:
-   * `./gradlew CopyDocker`
-   * `cd build/docker`
-   * `docker build .`
+   * `./gradlew jibDockerBuild` builds the image in the local Docker daemon
+   * `./gradlew jib` builds and pushes the image to the configured registry (run `docker login <registry>` first)
 
 3. Start the service
-   * `docker run <image id>`
+   * `docker run --rm -p 8080:8080 <registry>/balsen/accountcontrol/accountcontrol:latest`
 
 4. Work: You should now be able to connect to http://localhost:8080 and see the first page
 
