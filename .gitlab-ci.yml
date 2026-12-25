@@ -1,8 +1,5 @@
 before_script:
 - export GRADLE_USER_HOME=${PWD}/.gradle
-- export REG_USERNAME=$REGISTRY_USER
-- export REG_PASSWORD=$REGISTRY_PASSWORD
-- echo $NEXUS
 - echo sed -i -e"s=https\\\://services.gradle.org/=$NEXUS/repository/gradle-=" gradle/wrapper/gradle-wrapper.properties
 - sed -i -e"s=https\\\://services.gradle.org/=$NEXUS/repository/gradle-=" gradle/wrapper/gradle-wrapper.properties
 cache:
@@ -20,13 +17,11 @@ stages:
 
 setup:npm:
   stage: setup
-  tags: [java]
   script:
     - ./gradlew npmInstall
 
 build:java:
   stage: build
-  tags: [java]
   script:
     - ./gradlew compileJava
   artifacts:
@@ -38,7 +33,6 @@ build:java:
 
 build:javaTest:
   stage: build
-  tags: [java]
   script:
     - ./gradlew compileTestJava
   artifacts:
@@ -49,7 +43,6 @@ build:javaTest:
 
 build:npm:
   stage: build
-  tags: [java]
   script:
     - ./gradlew webpack
   artifacts:
@@ -59,7 +52,6 @@ build:npm:
 
 test:
   stage: test
-  tags: [java]
   script:
     - ./gradlew test
   dependencies:
@@ -68,14 +60,12 @@ test:
   allow_failure: false
 
 publish:
-  stage: publish 
-  tags: [java]
+  stage: publish
+  dependencies:
+    - build:java
+    - build:npm 
   script:
-    -  ./gradlew jib
-#    - ./gradlew build copyDocker
-#    - docker login --username $REGISTRY_USER --password $REGISTRY_PASSWORD $CI_REGISTRY 
-#    - docker build -t gitlab.balsen.loc:4901/balsen/accountcontrol build/docker 
-#    - docker push gitlab.balsen.loc:4901/balsen/accountcontrol
+    - ./gradlew jib
   only:
     - master
 
