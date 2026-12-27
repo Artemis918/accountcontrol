@@ -17,6 +17,7 @@ declare const css: {
   readonly langselector: string;
   readonly actionbar: string;
   readonly actionbutton: string;
+  readonly filterbutton: string;
   readonly addonbutton: string;
   readonly charbutton: string;
   readonly numberinput: string;

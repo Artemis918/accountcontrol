@@ -6,6 +6,7 @@ import { SplitAssign } from './splitassign';
 import { AccountRecord, EnumDTO, Plan } from '../utils/dtos';
 import { SendMessage, MessageID } from '../utils/messageid';
 
+import { ListFilter } from 'lucide-react'
 import * as css from '../css/index.css'
 import { myParseJson, label } from '../utils/misc';
 import { AssignEdit } from './assignedit';
@@ -28,6 +29,7 @@ interface IState {
 	seletedAccountRecords: AccountRecord[];
 	favcategory: EnumDTO[];
 	action: AssignAction;
+	filterenabled: boolean;
 }
 
 const assignmenu: string = "assignmenu";
@@ -69,7 +71,8 @@ export class Assign extends React.Component<AssignProps, IState> {
 			plan: undefined,
 			seletedAccountRecords: [],
 			favcategory: [],
-			action: AssignAction.NONE
+			action: AssignAction.NONE,
+			filterenabled: false
 		}
 
 		this.reload = this.reload.bind(this);
@@ -84,6 +87,19 @@ export class Assign extends React.Component<AssignProps, IState> {
 		this.executeAssignCategory = this.executeAssignCategory.bind(this);
 		this.onAssign = this.onAssign.bind(this);
 		this.assignPlan = this.assignPlan.bind(this);
+	}
+
+	filter(data: AccountRecord, filtertext: string): boolean {
+		if (filtertext == undefined || filtertext.length == 0)
+			return true;
+
+		var filter :string[] = filtertext.toLowerCase().split(" ");
+		var text :string = (data.details + " " + data.sender + " " + data.receiver + " " + data.value.toString() + " " + data.executed.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })).toLowerCase();
+		for (var i = 0; i < filter.length; i++) {
+			if (text.indexOf(filter[i]) < 0)
+				return false;
+		}	
+		return true;
 	}
 
 	componentDidMount(): void {
@@ -239,6 +255,11 @@ export class Assign extends React.Component<AssignProps, IState> {
 					{this.renderActionButton(this.assignSplit, this.state.seletedAccountRecords.length !== 1, "assign.split")}
 					{this.renderActionButton(this.assignPlan, this.state.seletedAccountRecords.length !== 1, "assign.plan")}
 					{this.renderActionButton(this.createTemplate, this.state.seletedAccountRecords.length !== 1, "assign.template")}
+					<button className={css.filterbutton}
+						onClick={() => this.setState({ filterenabled: !this.state.filterenabled })}	>
+					<ListFilter size={15} />
+			</button>
+
 				</div>
 				<MultiSelectLister<AccountRecord> columns={this.columns}
 					testdata-id={"assignlister"}
@@ -247,7 +268,8 @@ export class Assign extends React.Component<AssignProps, IState> {
 					lines={28}
 					ext=''
 					ref={(ref) => { this.recordLister = ref }}
-					handleselect={(data: AccountRecord[]) => { this.setState({ seletedAccountRecords: data }); }} />
+					handleselect={(data: AccountRecord[]) => { this.setState({ seletedAccountRecords: data }); }}
+					filter={this.state.filterenabled ? this.filter : undefined} />
 				{this.renderAssignEditor()}
 			</div>
 		)

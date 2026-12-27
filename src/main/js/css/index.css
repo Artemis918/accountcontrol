@@ -83,6 +83,15 @@
 	border-radius: 5px;
 }
 
+.filterbutton {
+	background-color: lightgray;
+	padding: 5px;
+	margin: 5px;
+	font-size: 16px;
+	border-radius: 5px;
+	float: right;
+}
+
 .addonbutton {
 	background-color: lightblue;
 	padding: 5px;
