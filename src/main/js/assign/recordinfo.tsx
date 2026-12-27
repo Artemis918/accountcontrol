@@ -36,7 +36,7 @@ export class RecordInfo extends React.Component<RecordInfoProps , {}> {
 						<td className={acss.recordinfofield}> {this.props.accountRecord.receiver} </td>
 					</tr>
 					<tr>
-						<td className={acss.recordinfolabel}>{label("refid")}</td>
+						<td className={acss.recordinfolabel}>{label("referenceID")}</td>
 						<td className={acss.recordinfofield}> {this.props.accountRecord.reference} </td>
 					</tr>
 					<tr>
