@@ -189,16 +189,15 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 				onDoubleClick={this.handleDoubleClick}
 				onContextMenu={this.openContextMenu}
 				className={this.props.isSelected(rownum) ? css.selectedrow : css.unselectedrow}
-				key={"slrow" + rownum}>
+				key={"slrow" + rownum}
+				hidden={this.props.filter != undefined && this.state.filtertext != undefined && !this.props.filter(data, this.state.filtertext)} >
 				{this.props.columns.map((col: ColumnInfo<D>) => this.renderDataCol(col, data, rownum))}
 			</tr>
 		);
 	}
 
 	renderDataCol(col: ColumnInfo<D>, data: D, index: number): React.JSX.Element {
-		if (this.props.filter != undefined && this.state.filtertext != undefined && !this.props.filter(data, this.state.filtertext))
-			return (<td key={col.header + index}> </td>);
-		else if (col.cellrender != undefined)
+		if (col.cellrender != undefined)
 			return (<td key={col.header + index}> {col.cellrender({ data: data, rownum: index, col: col })} </td>);
 		else if (col.getdata != undefined) {
 			return (<td className={css.singledata} key={col.header + index}> {col.getdata(data)} </td>);
