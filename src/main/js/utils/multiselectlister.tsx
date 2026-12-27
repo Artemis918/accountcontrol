@@ -1,7 +1,7 @@
 import React from 'react';
-import { SelectLister, ColumnInfo, CreateFooterCallback } from './selectlister';
+import { SelectLister, ColumnInfo, CreateFooterCallback, FilterCallback } from './selectlister';
 import { ContextMenuDef } from './contextmenu';
-export { ColumnInfo, CellInfo } from './selectlister';
+export { ColumnInfo, CellInfo , FilterCallback} from './selectlister';
 
 export type HandleMultiSelectCallback<D> = (data: D[]) => void;
 
@@ -10,6 +10,7 @@ export interface MultiSelectlisterProps<D> {
 	url: string;
 	handleselect?: HandleMultiSelectCallback<D>;
 	createFooter?: CreateFooterCallback<D>;
+	filter?: FilterCallback<D>;
 	columns: ColumnInfo<D>[];
 	menu?: ContextMenuDef<D>;
 	lines?: number;
@@ -138,10 +139,11 @@ export class MultiSelectLister<D> extends React.Component<MultiSelectlisterProps
 				url={this.props.url}
 				lines={this.props.lines}
 				menu={this.props.menu}
+				filter={this.props.filter}
 				handleSelect={(s: boolean, c: boolean, _d: D, i: number) => this.handleSelect(s, c, i)}
 				hasSelected={()=> {return this.state.range != undefined || this.state.selectedRows != undefined}}
 				isSelected={(i) => this.isSelected(i)}
-				ref={(r) => { this.lister = r; }} 
+				ref={(r) => { this.lister = r; }}
 				testdata-id= {this.props['testdata-id']} />
 		);
 	}

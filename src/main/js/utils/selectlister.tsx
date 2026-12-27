@@ -1,8 +1,9 @@
-import React, { DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES } from 'react';
-import { myParseJson } from './misc'
+import React from 'react';
+import * as bcss from '../css/index.css';
 import * as css from './css/selectlister.css';
 import { ContextMenu, ContextMenuDef } from './contextmenu';
 import { fetchJson } from './dtos';
+import { label } from '../utils/misc'
 
 export type HandleSelectCallback<D> = (shift: boolean, ctrl: boolean, data: D, index: number) => void;
 export type IsSelectedCallback = (index: number) => boolean;
@@ -12,6 +13,7 @@ export type CreateFooterCallback<D> = (data: D[]) => D;
 export type HasSelectedCallback = () => boolean;
 export type AnalyzeListCallback<D> = (data: D[]) => D[];
 export type GetExtendedData<D> = () => D[];
+export type FilterCallback<D> = (data: D, filtertext: string) => boolean;
 
 
 export interface ColumnInfo<D> {
@@ -43,6 +45,7 @@ export interface SelectListerProps<D> {
 	hasSelected?: HasSelectedCallback;
 	isSelected: IsSelectedCallback;
 	columns: ColumnInfo<D>[];
+	filter?: FilterCallback<D>;
 	menu?: ContextMenuDef<D>;
 }
 
@@ -51,6 +54,7 @@ interface CState<D> {
 	menuOn: boolean;
 	menuX: number;
 	menuY: number;
+	filtertext?: string;
 }
 
 export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 'testdata-id'?: string }, CState<D>> {
@@ -65,11 +69,13 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 			data: [],
 			menuOn: false,
 			menuX: 0,
-			menuY: 0
+			menuY: 0,
+			filtertext: ''
 		};
 		this.renderRow = this.renderRow.bind(this);
 		this.renderHeadCol = this.renderHeadCol.bind(this);
 		this.renderDataCol = this.renderDataCol.bind(this);
+		this.renderFilter = this.renderFilter.bind(this);
 		this.handleClick = this.handleClick.bind(this);
 		this.handleDoubleClick = this.handleDoubleClick.bind(this);
 		this.openContextMenu = this.openContextMenu.bind(this);
@@ -79,7 +85,7 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 	}
 
 	componentDidUpdate(prevProps: SelectListerProps<D>): void {
-		if (prevProps.ext !== this.props.ext || prevProps.extendedData !== this.props.extendedData) {
+		if (prevProps.ext !== this.props.ext || prevProps.extendedData !== this.props.extendedData || prevProps.filter !== this.props.filter) {
 			this.setState({ data: [] })
 			this.reload();
 		}
@@ -112,9 +118,9 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 					var ext: D[] = this.props.extendedData ? this.props.extendedData() : [];
 
 					if (self.props.analyzeList != undefined)
-					 	self.setState({ data: self.props.analyzeList(r.concat(ext)) })
+						self.setState({ data: self.props.analyzeList(r.concat(ext)) })
 					else
-					 	self.setState({ data: r.concat(ext) }) 
+						self.setState({ data: r.concat(ext) })
 				}
 			)
 		}
@@ -164,6 +170,19 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 		window.removeEventListener("click", this.setMenuOff);
 	}
 
+	renderFilter(): React.JSX.Element {
+		if (this.props.filter != undefined) {
+			return (
+				<div>
+					<label> {label("filter") + ":  "} </label>
+					<input className={bcss.stringinput} type="text" size={50} onChange={(e) => this.setState({ filtertext: e.target.value })} />
+				</div>
+			)
+		}
+		else
+			return (<></>);
+	}
+
 	renderRow(data: D, rownum: number): React.JSX.Element {
 		return (
 			<tr onClick={this.handleClick}
@@ -177,7 +196,9 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 	}
 
 	renderDataCol(col: ColumnInfo<D>, data: D, index: number): React.JSX.Element {
-		if (col.cellrender != undefined)
+		if (this.props.filter != undefined && this.state.filtertext != undefined && !this.props.filter(data, this.state.filtertext))
+			return (<td key={col.header + index}> </td>);
+		else if (col.cellrender != undefined)
 			return (<td key={col.header + index}> {col.cellrender({ data: data, rownum: index, col: col })} </td>);
 		else if (col.getdata != undefined) {
 			return (<td className={css.singledata} key={col.header + index}> {col.getdata(data)} </td>);
@@ -186,7 +207,7 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 			return (<td> </td>);
 	}
 
-	renderFooter(): React.JSX.Element | undefined{
+	renderFooter(): React.JSX.Element | undefined {
 		if (this.props.createFooter != undefined && this.state.data != undefined) {
 			var data: D = this.props.createFooter(this.state.data);
 			return (
@@ -227,6 +248,7 @@ export class SelectLister<D> extends React.Component<SelectListerProps<D> & { 't
 	render(): React.JSX.Element {
 		return (
 			<div testdata-id={this.props['testdata-id']} style={{ position: 'relative', display: 'inline-block' }} >
+				{this.renderFilter()}
 				<table className={css.selectlister} style={{ height: '' + (this.props.lines * 24 + 22) + 'px' }} >
 					<thead>
 						<tr>

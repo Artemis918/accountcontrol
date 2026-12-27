@@ -1,7 +1,7 @@
 import React from 'react';
-import { SelectLister, ColumnInfo, CreateFooterCallback, GetExtendedData } from './selectlister'
+import { SelectLister, ColumnInfo, CreateFooterCallback, GetExtendedData, FilterCallback } from './selectlister'
 
-export { ColumnInfo, CellInfo } from './selectlister'
+export { ColumnInfo, CellInfo, FilterCallback, GetExtendedData } from './selectlister'
 
 export type HandleSingleSelectCallback<D> = (data: D) => void;
 export type IsEqualValue<D> = (val1: D, val2: D) => boolean;
@@ -14,6 +14,7 @@ export interface SingleSelectlisterProps<D> {
     handleChange?: HandleSingleSelectCallback<D>;
     handleSelect?: HandleSingleSelectCallback<D>;
     createFooter?: CreateFooterCallback<D>;
+    filter?: FilterCallback<D>;
     isEqualValue?: IsEqualValue<D>;
     columns: ColumnInfo<D>[];
     lines?: number;
@@ -101,6 +102,7 @@ export class SingleSelectLister<D> extends React.Component<SingleSelectlisterPro
                     testdata-id={this.props['testdata-id']}
                     columns={this.props.columns}
                     createFooter={this.props.createFooter}
+                    filter={this.props.filter}
                     ext={this.props.ext}
                     url={this.props.url}
                     extendedData={this.props.extendedData}

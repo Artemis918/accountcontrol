@@ -33,6 +33,8 @@
 	"maxsum": "Max. Summe",
 	"pattern": "Muster",
 	"plan" : "Plan",
+	"filter": "Filter",
+	
 		
 	"footer.state": "Status",
 	"footer.error": "Fehler",
